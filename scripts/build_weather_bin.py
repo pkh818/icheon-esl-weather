@@ -129,11 +129,11 @@ def draw_dashboard(date_time_text, rest_top_text, am_text, pm_text, temp_text, s
     return img
 
 def rgb_to_2bit(r: int, g: int, b: int) -> int:
-    # 흰색 배경 우선 판별 (2=흰색, 1=노랑, 3=빨강, 0=검정)
+    # 태그 패널 기준 2bpp 반전 보정: 흰색 -> 1, 노랑 -> 2, 빨강 -> 3, 검정 -> 0
     if r > 180 and g > 180 and b > 180:
-        return 2
-    if r > 180 and g > 180 and b <= 120:
         return 1
+    if r > 180 and g > 180 and b <= 120:
+        return 2
     if r > 180 and g < 100 and b < 100:
         return 3
     return 0
