@@ -65,10 +65,14 @@ def fetch_weather():
 
     t_min = round(data["daily"]["temperature_2m_min"][0])
     t_max = round(data["daily"]["temperature_2m_max"][0])
-    t_08 = round(temps[8])
 
-    am_code = codes[9]
-    pm_code = codes[15]
+    idx_08 = min(8, len(temps) - 1)
+    idx_am = min(9, len(codes) - 1)
+    idx_pm = min(15, len(codes) - 1)
+
+    t_08 = round(temps[idx_08])
+    am_code = codes[idx_am]
+    pm_code = codes[idx_pm]
 
     return t_min, t_max, t_08, WMO_TEXT.get(am_code, "구름 많음"), WMO_TEXT.get(pm_code, "구름 많음"), am_code, pm_code
 
@@ -125,12 +129,13 @@ def draw_dashboard(date_time_text, rest_top_text, am_text, pm_text, temp_text, s
     return img
 
 def rgb_to_2bit(r: int, g: int, b: int) -> int:
+    # 흰색 배경 우선 판별 (2=흰색, 1=노랑, 3=빨강, 0=검정)
     if r > 180 and g > 180 and b > 180:
         return 2
+    if r > 180 and g > 180 and b <= 120:
+        return 1
     if r > 180 and g < 100 and b < 100:
         return 3
-    if r > 180 and g > 180 and b < 100:
-        return 1
     return 0
 
 def to_esl_2bpp_buffer(img: Image.Image) -> bytes:
