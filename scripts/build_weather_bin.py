@@ -48,7 +48,7 @@ def load_font(size: int):
             return ImageFont.truetype(str(p), size)
     return ImageFont.load_default()
 
-def fetch_weather():
+def fetch_weather(now: datetime):
     url = (
         "https://api.open-meteo.com/v1/forecast"
         f"?latitude={LAT}&longitude={LON}"
@@ -66,15 +66,23 @@ def fetch_weather():
     t_min = round(data["daily"]["temperature_2m_min"][0])
     t_max = round(data["daily"]["temperature_2m_max"][0])
 
-    idx_08 = min(8, len(temps) - 1)
+    # 실행 시점(06/10/16시)을 고려해 다음 갱신 시각(08/12/18시) 기온을 표시
+    if now.hour < 9:
+        target_h = 8
+    elif now.hour < 14:
+        target_h = 12
+    else:
+        target_h = 18
+
+    idx_temp = min(target_h, len(temps) - 1)
     idx_am = min(9, len(codes) - 1)
     idx_pm = min(15, len(codes) - 1)
 
-    t_08 = round(temps[idx_08])
+    t_now = round(temps[idx_temp])
     am_code = codes[idx_am]
     pm_code = codes[idx_pm]
 
-    return t_min, t_max, t_08, WMO_TEXT.get(am_code, "구름 많음"), WMO_TEXT.get(pm_code, "구름 많음"), am_code, pm_code
+    return target_h, t_min, t_max, t_now, WMO_TEXT.get(am_code, "구름 많음"), WMO_TEXT.get(pm_code, "구름 많음"), am_code, pm_code
 
 def make_messages(now: datetime, t_min: int, t_max: int, am_code: int, pm_code: int):
     if any(c in (61, 63, 65, 80, 81, 82, 95) for c in (am_code, pm_code)):
@@ -129,7 +137,7 @@ def draw_dashboard(date_time_text, rest_top_text, am_text, pm_text, temp_text, s
     return img
 
 def rgb_to_2bit(r: int, g: int, b: int) -> int:
-    # 태그 패널 기준 2bpp 반전 보정: 흰색 -> 1, 노랑 -> 2, 빨강 -> 3, 검정 -> 0
+    # 태그 패널 기준 2bpp 보정: 흰색 -> 1, 노랑 -> 2, 빨강 -> 3, 검정 -> 0
     if r > 180 and g > 180 and b > 180:
         return 1
     if r > 180 and g > 180 and b <= 120:
@@ -156,12 +164,12 @@ def to_esl_2bpp_buffer(img: Image.Image) -> bytes:
 
 if __name__ == "__main__":
     now = datetime.now(KST)
-    t_min, t_max, t_08, am_text, pm_text, am_code, pm_code = fetch_weather()
+    target_h, t_min, t_max, t_now, am_text, pm_text, am_code, pm_code = fetch_weather(now)
     summary, cheer = make_messages(now, t_min, t_max, am_code, pm_code)
 
-    date_time_text = now.strftime("%m/%d 08:00")
+    date_time_text = now.strftime(f"%m/%d {target_h:02d}:00")
     rest_top_text = f" 기준 (최저{t_min} / 최고{t_max})"
-    temp_text = f"{t_08}°C"
+    temp_text = f"{t_now}°C"
 
     img = draw_dashboard(date_time_text, rest_top_text, am_text, pm_text, temp_text, summary, cheer)
     img.save(ROOT / "esl_preview.png")
@@ -169,4 +177,4 @@ if __name__ == "__main__":
     buf = to_esl_2bpp_buffer(img)
     out_bin = ROOT / "weather.bin"
     out_bin.write_bytes(buf)
-    print(f"안흥동 완료: {out_bin} ({len(buf)} bytes)")
+    print(f"안흥동 완료 ({target_h:02d}:00 기준): {out_bin} ({len(buf)} bytes)")
