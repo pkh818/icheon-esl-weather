@@ -2,7 +2,9 @@ name: Update Icheon ESL Weather
 
 on:
   schedule:
-    - cron: "50 22 * * *"   # 매일 07:50 KST (08:00 갱신 대비)
+    - cron: "0 21 * * *"    # 매일 06:00 KST (08:00 갱신 대비)
+    - cron: "0 1 * * *"     # 매일 10:00 KST (12:00 갱신 대비)
+    - cron: "0 7 * * *"     # 매일 16:00 KST (18:00 갱신 대비)
   workflow_dispatch:        # Actions 탭에서 수동 실행 버튼 활성화
 
 permissions:
@@ -36,4 +38,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add weather.bin esl_preview.png
-          git diff --staged --quiet || (git commit -m "chore: update weather.bin" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update weather.bin"
+            git pull --rebase origin main
+            git push
+          fi
