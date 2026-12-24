@@ -2,9 +2,10 @@ name: Update Icheon ESL Weather
 
 on:
   schedule:
-    - cron: "0 21 * * *"    # 매일 06:00 KST (08:00 갱신 대비)
-    - cron: "0 1 * * *"     # 매일 10:00 KST (12:00 갱신 대비)
-    - cron: "0 7 * * *"     # 매일 16:00 KST (18:00 갱신 대비)
+    - cron: "17 20 * * *"   # 매일 05:17 KST (08:00 갱신 1차)
+    - cron: "43 21 * * *"   # 매일 06:43 KST (08:00 갱신 보험)
+    - cron: "17 1 * * *"    # 매일 10:17 KST (12:00 갱신 대비)
+    - cron: "17 7 * * *"    # 매일 16:17 KST (18:00 갱신 대비)
   workflow_dispatch:        # Actions 탭에서 수동 실행 버튼 활성화
 
 permissions:
